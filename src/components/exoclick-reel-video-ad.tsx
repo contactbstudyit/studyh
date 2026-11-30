@@ -64,8 +64,11 @@ export function ExoclickReelVideoAd({ slotId, active, prepare = false, fallbackP
   const activeRef = useRef(active);
   const startAdRef = useRef<() => void>(() => {});
   const retryOnActivationRef = useRef(false);
+  const activeRetryCountRef = useRef(0);
+  const skipCleanupRef = useRef(false);
   const [fallback, setFallback] = useState(false);
   const [started, setStarted] = useState(false);
+  const [retryNonce, setRetryNonce] = useState(0);
   activeRef.current = active;
 
   useEffect(() => {
@@ -89,6 +92,11 @@ export function ExoclickReelVideoAd({ slotId, active, prepare = false, fallbackP
       if (!mounted) return;
       if (filled) onFilled(slotId);
       else if (!activeRef.current && prepare) retryOnActivationRef.current = true;
+      else if (activeRef.current && activeRetryCountRef.current < 1) {
+        activeRetryCountRef.current += 1;
+        skipCleanupRef.current = true;
+        window.setTimeout(() => setRetryNonce((current) => current + 1), 350);
+      }
       else setFallback(true);
     };
     const begin = (ima: ReelImaNamespace) => {
@@ -146,9 +154,13 @@ export function ExoclickReelVideoAd({ slotId, active, prepare = false, fallbackP
     void loadIma().then(begin).catch(() => finish(false));
     return () => {
       mounted = false;
+      if (skipCleanupRef.current) {
+        skipCleanupRef.current = false;
+        return;
+      }
       if (activeRef.current === active) finish(false);
     };
-  }, [active, fallback, onFilled, prepare, slotId]);
+  }, [active, fallback, onFilled, prepare, retryNonce, slotId]);
 
   useEffect(() => {
     if (active) startAdRef.current();

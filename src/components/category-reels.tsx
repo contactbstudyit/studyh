@@ -512,13 +512,10 @@ export default function CategoryReels({ slug, categoryName }: { slug: string; ca
                   const isActiveAd = activeAdId === feedItem.ad.id;
                   const adVideoIndex = videos.findIndex((video) => video.video.id === feedItem.ad.afterVideoId);
                   const prepareAd = mobileViewport === true && adVideoIndex >= 0 && activeIndex >= adVideoIndex - 2 && activeIndex <= adVideoIndex;
-                  const keepRendered = prepareAd || isActiveAd || feedItem.ad.status === "loading" || feedItem.ad.status === "served";
                   return <article className="reel-slide reel-ad-slide" data-feed-index={feedItem.feedIndex} data-feed-type="ad" data-ad-id={feedItem.ad.id} key={feedItem.key} aria-label="Advertisement">
                     <div className="reel-image-ad-card">
                       <span className="reel-image-ad-label">Advertisement</span>
-                      {keepRendered
-                        ? <ExoclickReelVideoAd key={`${feedItem.ad.id}-${feedItem.ad.attempt}`} slotId={feedItem.ad.id} active={isActiveAd} prepare={prepareAd} fallbackProviderReady={imageAdProviderReady} fallbackProviderFailed={imageAdProviderFailed} onFilled={markAdFilled} onNoFill={skipAdPlacement}/>
-                        : <div className="exo-display-frame" aria-hidden="true"><div className="exo-display-skeleton"/></div>}
+                      <ExoclickReelVideoAd key={`${feedItem.ad.id}-${feedItem.ad.attempt}`} slotId={feedItem.ad.id} active={isActiveAd} prepare={prepareAd} fallbackProviderReady={imageAdProviderReady} fallbackProviderFailed={imageAdProviderFailed} onFilled={markAdFilled} onNoFill={skipAdPlacement}/>
                     </div>
                   </article>;
                 }
@@ -548,7 +545,6 @@ export default function CategoryReels({ slug, categoryName }: { slug: string; ca
                     return <div className={`reel-player-slot ${isActive ? "active" : "preparing"}`} aria-hidden={!isActive} key={slot} style={{ top: `${Math.max(0, slotIndex) * 100}dvh` }}>
                          <VideoPlayer key={slot} video={item.video} playbackUrl={item.playbackUrl} playbackType={item.playbackType} sourceHost={item.sourceHost} reelViewCount={item.displayViews} muted={!isActive} reelAudio controls={false} reelControls={isActive} preloadOnly={!isActive} warmPreload={isActive || Boolean(preloadPriority?.mediaWarmup)} preloadTargetSeconds={preloadPriority?.targetSeconds || 4} loadingPresentation="external" onVideoElement={slot === "a" ? setSlotAVideoElement : setSlotBVideoElement} onPlaybackStarted={isActive ? onNormalReelPlaybackStarted : undefined} onPlaybackStatusChange={(videoId, status) => reportSlotPlaybackStatus(slot, videoId, status)} onAudioAvailabilityChange={(videoId, availability) => reportSlotAudioAvailability(slot, videoId, availability)}/>
                     {isActive && <div className={`reels-video-skeleton${activePlaybackStatus === "ready" ? " ready" : activePlaybackStatus === "error" ? " failed" : ""}`} aria-hidden="true"><div className="reels-skeleton-caption"><span className="reels-skeleton-title long"/><span className="reels-skeleton-title short"/><span className="reels-skeleton-views"/></div></div>}
-                     {isActive && <div className="reel-caption mobile-reel-caption"><h1>{item.video.title}</h1><PublicViewCount count={item.displayViews} className="reel-view-count"/></div>}
                     {isActive && activeAudioAvailability === "none" && <span className="reel-no-audio" role="img" aria-label="This video has no audio track"><VolumeX size={15}/></span>}
                  </div>;
                 })}

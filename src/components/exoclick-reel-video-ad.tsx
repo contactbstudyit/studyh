@@ -63,12 +63,15 @@ export function ExoclickReelVideoAd({ slotId, active, prepare = false, fallbackP
   const sessionRef = useRef<{ manager?: ReelImaManager; loader?: ReelImaLoader; display?: { destroy: () => void }; ended: boolean; started: boolean } | null>(null);
   const activeRef = useRef(active);
   const startAdRef = useRef<() => void>(() => {});
+  const retryOnActivationRef = useRef(false);
   const [fallback, setFallback] = useState(false);
   const [started, setStarted] = useState(false);
   activeRef.current = active;
 
   useEffect(() => {
     if ((!active && !prepare) || fallback || sessionRef.current) return;
+    if (!active && retryOnActivationRef.current) return;
+    if (active && retryOnActivationRef.current) retryOnActivationRef.current = false;
     const surface = surfaceRef.current;
     const video = videoRef.current;
     if (!surface || !video) return;
@@ -85,6 +88,7 @@ export function ExoclickReelVideoAd({ slotId, active, prepare = false, fallbackP
       sessionRef.current = null;
       if (!mounted) return;
       if (filled) onFilled(slotId);
+      else if (!activeRef.current && prepare) retryOnActivationRef.current = true;
       else setFallback(true);
     };
     const begin = (ima: ReelImaNamespace) => {
